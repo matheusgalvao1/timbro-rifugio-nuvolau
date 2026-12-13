@@ -37,10 +37,16 @@ async function resolve(db: HonoEnv['Variables']['db'], q: Query) {
       ? await db.select().from(users).where(inArray(users.id, ids))
       : []
   } else {
-    targets = await db
-      .select()
-      .from(users)
-      .where(and(eq(users.role, 'employee'), eq(users.isActive, true)))
+    // Active employees always; deactivated ones only when they still have
+    // entries in the range — someone who left mid-period is still owed for
+    // those days and must not vanish from the owner's pay sheet.
+    const employees = await db.select().from(users).where(eq(users.role, 'employee'))
+    const withEntries = await db
+      .select({ userId: timeEntries.userId })
+      .from(timeEntries)
+      .where(and(gte(timeEntries.workDate, from), lte(timeEntries.workDate, to)))
+    const idsWithEntries = new Set(withEntries.map((row) => row.userId))
+    targets = employees.filter((user) => user.isActive || idsWithEntries.has(user.id))
   }
   return { from, to, targets }
 }

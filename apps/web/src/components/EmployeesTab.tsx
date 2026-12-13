@@ -1,11 +1,12 @@
 import { useState } from 'react'
+import { Link } from 'react-router'
 import type { UserPublic } from '@nuvolau/shared'
 import { useResetPassword, useUpdateUser } from '../api/hooks'
 import { useT } from '../i18n/i18n'
 import { Button, Card, ConfirmDialog, ErrorNote, type ConfirmState } from './ui'
 import { PasswordRevealDialog, type PasswordReveal } from './PasswordRevealDialog'
 import { UserDialog, type UserDialogMode } from './UserDialog'
-import { PencilIcon, PowerIcon, PlusIcon, KeyIcon } from './icons'
+import { CalendarIcon, PencilIcon, PowerIcon, PlusIcon, KeyIcon } from './icons'
 
 export function EmployeesTab({ users }: { users: UserPublic[] }) {
   const { t } = useT()
@@ -83,6 +84,15 @@ export function EmployeesTab({ users }: { users: UserPublic[] }) {
               <p className="truncate font-mono text-xs text-stone-400">{user.username}</p>
             </div>
             <div className="ml-auto flex items-center">
+              <Link
+                to={`/admin/employees/${user.id}`}
+                state={{ backTo: '/admin/employees' }}
+                className={actionButton}
+                aria-label={t.owner.viewHours}
+                title={t.owner.viewHours}
+              >
+                <CalendarIcon className="size-4" />
+              </Link>
               <button onClick={() => setDialogMode({ kind: 'edit', user })} className={actionButton} aria-label={t.edit}>
                 <PencilIcon className="size-4" />
               </button>

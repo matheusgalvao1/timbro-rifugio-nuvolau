@@ -52,6 +52,11 @@ pnpm db:local -- --remote   # or: wrangler d1 migrations apply timbro-nuvolau --
 pnpm deploy                 # builds apps/web then wrangler deploy from apps/api
 ```
 
+Set `VITE_PUBLIC_URL` (e.g. `https://presenze.rifugionuvolau.it`) when building
+so the "share credentials" WhatsApp message carries the public address instead
+of the dev origin. Without it the owner can still paste the right link in the
+dialog, and it is remembered in that browser.
+
 `ADMIN_USERNAME` / `ADMIN_PASSWORD` bootstrap the owner account on first
 request; the owner can change both from the app afterwards. If unset, the
 worker generates a random owner password and logs it once (dev convenience —

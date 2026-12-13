@@ -6,6 +6,7 @@ import { LoginPage } from './pages/LoginPage'
 import { EmployeePage } from './pages/EmployeePage'
 import { OwnerPage } from './pages/OwnerPage'
 import { EmployeesPage } from './pages/EmployeesPage'
+import { OwnerEmployeePage } from './pages/OwnerEmployeePage'
 import { SettingsPage } from './pages/SettingsPage'
 
 function HomeRedirect() {
@@ -42,6 +43,14 @@ export default function App() {
         element={
           <RequireAuth role="owner">
             <EmployeesPage />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/admin/employees/:userId"
+        element={
+          <RequireAuth role="owner">
+            <OwnerEmployeePage />
           </RequireAuth>
         }
       />

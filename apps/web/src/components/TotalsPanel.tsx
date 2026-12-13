@@ -1,80 +1,65 @@
 import { useState } from 'react'
-import { formatDuration, monthDaysRange } from '@nuvolau/shared'
-import { useReportSummary } from '../api/hooks'
-import { monthKeyToRange, romeNow, shiftMonthKey } from '../lib/dateUtils'
+import { Link } from 'react-router'
+import { formatDuration } from '@nuvolau/shared'
+import { fetchReportDetail, useReportSummary } from '../api/hooks'
+import { downloadXlsx, totalsFilename, totalsSheet } from '../lib/exportSheet'
+import { rangeQuery, useDateRange } from '../lib/useDateRange'
 import { useT } from '../i18n/i18n'
-import { Card, ErrorNote, Field, Input, Spinner } from './ui'
+import { RangePicker } from './RangePicker'
+import { Badge, Button, Card, ErrorNote, Spinner } from './ui'
+import { DownloadIcon } from './icons'
 
 /**
- * Totals panel under the timesheet grid: the owner picks any date range (a
- * payroll period's edges are whatever she says) and sees each employee's
- * worked hours. Exports and per-employee filtering come later, once the
- * foundations settle.
+ * Totals under the timesheet grid: the owner picks any period (a payroll
+ * period's edges are whatever she says) and sees each employee's worked
+ * hours. The period lives in the URL, so it carries into an employee's sheet
+ * when she clicks a name, and comes back with her when she returns.
  */
 export function TotalsPanel() {
   const { t } = useT()
-  const [today] = useState(() => romeNow().date)
-  const [from, setFrom] = useState(() => monthDaysRange(today).from)
-  const [to, setTo] = useState(() => monthDaysRange(today).to)
+  const [range, setRange] = useDateRange()
+  const [exporting, setExporting] = useState(false)
+  const [exportError, setExportError] = useState<unknown>(null)
 
-  const summary = useReportSummary({ from, to })
+  const summary = useReportSummary(range)
   const rows = summary.data?.summary ?? []
 
-  const chipClass = (on: boolean): string =>
-    `rounded-full px-3 py-1.5 text-sm font-medium transition ${
-      on ? 'bg-brand-600 text-white' : 'bg-white text-stone-600 ring-1 ring-stone-300 hover:bg-stone-50'
-    }`
-  const setMonth = (key: string) => {
-    const range = monthKeyToRange(key)
-    setFrom(range.from)
-    setTo(range.to)
-  }
-  const isPreset = (key: string) => {
-    const range = monthKeyToRange(key)
-    return from === range.from && to === range.to
+  const exportTotals = async () => {
+    setExporting(true)
+    setExportError(null)
+    try {
+      // The summary alone cannot say whether a timer is still open, and a file
+      // whose detail would not add up to its total is worse than no file.
+      const detail = await fetchReportDetail({
+        ...range,
+        users: rows.map((row) => row.userId),
+      })
+      const running = detail.rows.filter((row) => !row.endTime).length
+      await downloadXlsx(totalsFilename(range), [totalsSheet(rows, range, running)])
+    } catch (error) {
+      setExportError(error)
+    } finally {
+      setExporting(false)
+    }
   }
 
   return (
     <Card className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-sm font-semibold text-stone-700">{t.owner.totalsTitle}</h2>
-        <div className="flex flex-wrap gap-1.5">
-          <button onClick={() => setMonth(today.slice(0, 7))} className={chipClass(isPreset(today.slice(0, 7)))}>
-            {t.owner.thisMonth}
-          </button>
-          <button
-            onClick={() => setMonth(shiftMonthKey(today.slice(0, 7), -1))}
-            className={chipClass(isPreset(shiftMonthKey(today.slice(0, 7), -1)))}
-          >
-            {t.owner.lastMonth}
-          </button>
-        </div>
+        <Button
+          variant="secondary"
+          size="sm"
+          busy={exporting}
+          disabled={rows.length === 0}
+          onClick={exportTotals}
+        >
+          <DownloadIcon className="size-4" />
+          {t.owner.export}
+        </Button>
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
-        <Field label={t.owner.from}>
-          <Input
-            type="date"
-            value={from}
-            max={to}
-            onChange={(e) => {
-              const value = e.target.value
-              if (value) setFrom(value)
-            }}
-          />
-        </Field>
-        <Field label={t.owner.to}>
-          <Input
-            type="date"
-            value={to}
-            min={from}
-            onChange={(e) => {
-              const value = e.target.value
-              if (value) setTo(value)
-            }}
-          />
-        </Field>
-      </div>
+      <RangePicker range={range} onChange={setRange} />
 
       {summary.isPending ? (
         <div className="grid place-items-center py-6">
@@ -95,7 +80,16 @@ export function TotalsPanel() {
             <tbody className="divide-y divide-stone-100">
               {rows.map((row) => (
                 <tr key={row.userId}>
-                  <td className="max-w-[10rem] truncate px-3 py-2">{row.displayName}</td>
+                  <td className="max-w-[10rem] truncate px-3 py-2">
+                    <Link
+                      to={`/admin/employees/${row.userId}${rangeQuery(range)}`}
+                      state={{ backTo: `/admin${rangeQuery(range)}` }}
+                      className="font-medium text-stone-800 underline-offset-2 hover:text-brand-700 hover:underline"
+                    >
+                      {row.displayName}
+                    </Link>
+                    {!row.isActive && <Badge tone="muted">{t.owner.inactive}</Badge>}
+                  </td>
                   <td className="px-2 py-2 text-right font-mono text-xs tabular-nums">{row.dayCount}</td>
                   <td className="px-3 py-2 text-right font-mono font-semibold tabular-nums">
                     {formatDuration(row.totalMinutes)}
@@ -106,7 +100,7 @@ export function TotalsPanel() {
           </table>
         </div>
       )}
-      <ErrorNote error={summary.error} />
+      <ErrorNote error={summary.error ?? exportError} />
     </Card>
   )
 }

@@ -3,7 +3,7 @@
  * Work in English while developing — flip DEFAULT_LANG to 'it' when shipping
  * to the rifugio (the in-app toggle stays available either way).
  */
-const DEFAULT_LANG: 'en' | 'it' = 'en'
+const DEFAULT_LANG: 'en' | 'it' = 'it'
 
 export const en = {
   appName: 'Timbro Nuvolau',
@@ -83,6 +83,18 @@ export const en = {
     colName: 'Name',
     colDays: 'Days',
     colHours: 'Hours',
+    colDecimalHours: 'Decimal hours',
+    colWeekday: 'Weekday',
+    colDuration: 'Duration',
+    export: 'Export',
+    sheetDetail: 'Details',
+    period: 'Period',
+    exportedOn: 'Exported on',
+    runningNote: 'Entries still running, not counted in the totals: {n}',
+    pauseNote: 'Pauses are listed but not counted in the totals.',
+    noEntriesPeriod: 'No entries in this period.',
+    employeeNotFound: 'This employee no longer exists.',
+    viewHours: 'See hours',
     emptySummary: 'No employees match this selection.',
     addEmployee: 'Add employee',
     editEmployee: 'Edit employee',
@@ -95,8 +107,13 @@ export const en = {
       'Deactivate this account? They lose access, but their past hours stay in your reports.',
     inactive: 'Deactivated',
     revealNote: 'This password is shown only once — send it to them now.',
-    shareIntro: 'Welcome to Timbro Nuvolau!',
+    shareIntro: 'Hi {name}! From today, work hours at Rifugio Nuvolau are logged here:',
+    shareHowTo:
+      'How it works:\n• *Start workday* when your shift begins\n• *Start pause* / *End pause* for breaks\n• *Finish workday* at the end\n\nIf you forget to clock in, you can add or fix the time afterwards by picking the right day.',
     shareHint: 'You can change your password in Settings after signing in.',
+    shareLink: 'Link sent to them',
+    shareLocalWarning:
+      'This link only works on this computer — on a phone it will not open. Replace it with the public address before sending.',
   },
 
   settingsPage: {
@@ -195,6 +212,18 @@ export const it: Dictionary = {
     colName: 'Nome',
     colDays: 'Giorni',
     colHours: 'Ore',
+    colDecimalHours: 'Ore decimali',
+    colWeekday: 'Giorno',
+    colDuration: 'Durata',
+    export: 'Esporta',
+    sheetDetail: 'Dettaglio',
+    period: 'Periodo',
+    exportedOn: 'Esportato il',
+    runningNote: 'Voci ancora in corso, non conteggiate nei totali: {n}',
+    pauseNote: 'Le pause sono elencate ma non sono conteggiate nei totali.',
+    noEntriesPeriod: 'Nessuna voce in questo periodo.',
+    employeeNotFound: 'Questo dipendente non esiste più.',
+    viewHours: 'Vedi ore',
     emptySummary: 'Nessun dipendente corrisponde alla selezione.',
     addEmployee: 'Aggiungi dipendente',
     editEmployee: 'Modifica dipendente',
@@ -207,8 +236,13 @@ export const it: Dictionary = {
       'Disattivare l’account? Perde l’accesso, ma le ore passate restano nel rendiconto.',
     inactive: 'Disattivato',
     revealNote: 'Questa password viene mostrata solo una volta: inviala ora.',
-    shareIntro: 'Benvenuto in Timbro Nuvolau!',
-    shareHint: 'Puoi cambiare la password dalle impostazioni dopo l’accesso.',
+    shareIntro: 'Ciao {name}! Da oggi le ore di lavoro del Rifugio Nuvolau si registrano qui:',
+    shareHowTo:
+      'Come funziona:\n• *Inizia giornata* quando cominci il turno\n• *Inizia pausa* / *Ferma pausa* per le pause\n• *Fine giornata* a fine turno\n\nSe dimentichi di timbrare, puoi aggiungere o correggere l’orario anche dopo, scegliendo il giorno giusto.',
+    shareHint: 'Puoi cambiare la password dalle Impostazioni dopo l’accesso.',
+    shareLink: 'Link da inviare',
+    shareLocalWarning:
+      'Questo link funziona solo su questo computer: dal telefono non si apre. Sostituiscilo con l’indirizzo pubblico prima di inviare.',
   },
 
   settingsPage: {
